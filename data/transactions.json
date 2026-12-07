@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "holdingId": 1,
+    "type": "buy",
+    "quantity": 1,
+    "price": 40000,
+    "transactionDate": "2026-10-29T13:17:20.470Z",
+    "notes": "Initial BTC accumulation",
+    "createdAt": "2026-10-29T13:17:20.470Z"
+  },
+  {
+    "id": 2,
+    "holdingId": 2,
+    "type": "buy",
+    "quantity": 4,
+    "price": 1350,
+    "transactionDate": "2026-12-06T17:31:10.000Z",
+    "notes": "ETH core position",
+    "createdAt": "2026-12-06T17:31:10.000Z"
+  },
+  {
+    "id": 3,
+    "holdingId": 3,
+    "type": "buy",
+    "quantity": 25,
+    "price": 55,
+    "transactionDate": "2026-12-06T17:32:10.000Z",
+    "notes": "SOL swing entry",
+    "createdAt": "2026-12-06T17:32:10.000Z"
+  },
+  {
+    "id": 4,
+    "holdingId": 4,
+    "type": "buy",
+    "quantity": 3,
+    "price": 420,
+    "transactionDate": "2026-12-06T17:33:10.000Z",
+    "notes": "BNB ecosystem reserve",
+    "createdAt": "2026-12-06T17:33:10.000Z"
+  }
+]

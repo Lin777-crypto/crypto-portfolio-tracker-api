@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "displayName": "Admin Kelompok 7",
+    "passwordHash": "968c9b4346acde11b2ac060978b50b4e:a51165a3c212ac07e2415f63f5409eef9967cc4d089e129982a9eabe3eced53fc4e83be1dd5d5c78e73c5a1786f61765b8d7028f69ced06f633bd639fb050939",
+    "role": "admin",
+    "createdAt": "2026-12-06T19:11:21.521Z",
+    "status": "active"
+  },
+  {
+    "id": 2,
+    "username": "user",
+    "displayName": "Trader Lino",
+    "passwordHash": "1ba10b731091f6ad6cd8c6ed5666a4b4:2e7a0d96e99ee1a4344c6fdaf3951ecbdc0991f3fe0f5e84cadd8e965ce31913c94a1e9c5be44474082f0b651f777228c75cd753fc1f3314ccc087e49e1f8279",
+    "role": "user",
+    "createdAt": "2026-12-06T19:11:21.581Z",
+    "status": "active"
+  },
+  {
+    "id": 3,
+    "username": "budi",
+    "displayName": "Trader Budi",
+    "passwordHash": "1a320c4628f1f47dddb50f45f3e3b67e:9cf68a8a54bbe8fa88d3cbf6dd4e3f6caad633de210e475955ed23b4bdd0e0736b534dd593b48ea3e9c52f3a180eb6ed4e7326eb85836a9ae237d2a186440ba7",
+    "role": "user",
+    "status": "active",
+    "createdAt": "2026-12-07T09:31:23.791Z"
+  },
+  {
+    "id": 4,
+    "username": "andi",
+    "displayName": "andi",
+    "passwordHash": "8c81c421db2fb69d3984cc05b3a4c315:8c5ea3a184ea69575965cfb267f744070fafaa8433b5ec2b88875cba33b255d95347a5e2af1ee6937da98aaa9f3b2a6de68ed3803960b622d3842301ee7f35db",
+    "role": "user",
+    "status": "active",
+    "createdAt": "2026-12-07T09:35:26.052Z"
+  }
+]

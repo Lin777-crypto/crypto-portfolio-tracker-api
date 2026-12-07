@@ -1,0 +1,29 @@
+[
+  {
+    "id": 1,
+    "name": "Trader Lino Portfolio",
+    "description": "Portfolio pribadi Trader Lino (BTC & ETH)",
+    "ownerUsername": "user",
+    "cashBalance": 14000,
+    "createdAt": "2026-10-29T13:16:20.712Z",
+    "updatedAt": "2026-12-07T09:34:17.489Z"
+  },
+  {
+    "id": 2,
+    "name": "Trader Budi Portfolio",
+    "description": "Portfolio pribadi Trader Budi (SOL & BNB)",
+    "ownerUsername": "budi",
+    "cashBalance": 8000,
+    "createdAt": "2026-12-06T17:30:00.000Z",
+    "updatedAt": "2026-12-06T17:30:00.000Z"
+  },
+  {
+    "id": 3,
+    "name": "andi Portfolio",
+    "description": "Portfolio pribadi milik andi",
+    "ownerUsername": "andi",
+    "cashBalance": 5000,
+    "createdAt": "2026-12-07T09:35:26.054Z",
+    "updatedAt": "2026-12-07T09:35:26.054Z"
+  }
+]
