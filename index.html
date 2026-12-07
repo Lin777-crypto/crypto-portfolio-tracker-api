@@ -1,0 +1,1902 @@
+<!--
+  Kelompok 7 — Rekayasa API (F09252013) | Universitas Tadulako
+  Linolian (F5512520060) | Abdul Aziz (F5512520065) | Abdullah Hanif (F5512520055)
+  Ryan Prasetya (F5512520053) | Yusuf Satrio Yudho (F5512520070)
+  Project Based 2 — Cryptocurrency Portfolio Tracker Web Dashboard (Trader & Admin Console)
+-->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptoVault PB2 — Live Trading & Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #0b0e11;
+      --bg-card: #141920;
+      --bg-elevated: #1b222c;
+      --bg-hover: #222b38;
+      --border: #252e3a;
+      --text-primary: #eaecef;
+      --text-secondary: #848e9c;
+      --text-muted: #5e6673;
+      --gold: #f0b90b;
+      --gold-soft: rgba(240, 185, 11, 0.14);
+      --green: #0ecb81;
+      --green-soft: rgba(14, 203, 129, 0.14);
+      --red: #f6465d;
+      --red-soft: rgba(246, 70, 93, 0.14);
+      --blue: #3861fb;
+      --blue-soft: rgba(56, 97, 251, 0.15);
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .hidden { display: none !important; }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+
+    /* Auth Screen */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(240, 185, 11, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(14, 203, 129, 0.08), transparent 40%),
+        var(--bg-main);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 470px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #f8d12f);
+      color: #0b0e11;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 9px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--bg-elevated);
+      color: var(--gold);
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .input, .select {
+      width: 100%;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input:focus, .select:focus { border-color: var(--gold); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      text-decoration: none;
+    }
+
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-gold { background: var(--gold); color: #0b0e11; }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-green { background: var(--green); color: #0b0e11; }
+    .btn-green:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-red:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover:not(:disabled) { filter: brightness(1.1); }
+    .btn-ghost {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-block { width: 100%; padding: 11px; font-size: 14px; }
+
+    .demo-accounts {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .demo-accounts-title {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .demo-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: border-color 0.2s;
+    }
+
+    .demo-pill:hover { border-color: var(--gold); }
+    .demo-pill strong { display: block; font-size: 11px; margin-bottom: 2px; }
+    .demo-pill span { font-size: 10px; color: var(--text-secondary); display: block; }
+
+    /* Navbar */
+    .navbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-title { font-size: 16px; font-weight: 700; }
+    .nav-sub { font-size: 11px; color: var(--text-secondary); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .weather-pill strong { color: var(--text-primary); }
+
+    .role-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .role-admin { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(240, 185, 11, 0.35); }
+    .role-user { background: var(--blue-soft); color: #7ca2ff; border: 1px solid rgba(56, 97, 251, 0.35); }
+
+    .badge-active { background: var(--green-soft); color: var(--green); padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-frozen { background: var(--red-soft); color: var(--red); padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+
+    /* Ticker Strip */
+    .ticker-strip {
+      background: #0f1318;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 24px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 12px;
+      transition: border-color 0.15s;
+    }
+
+    .ticker-item:hover, .ticker-item.active { border-color: var(--gold); }
+    .ticker-sym { font-weight: 700; }
+
+    .main-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    /* Portfolio Banner */
+    .banner-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .kpi-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .kpi-value { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+    .kpi-sub { font-size: 12px; margin-top: 4px; color: var(--text-secondary); }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .charts-grid .card { margin-bottom: 0; }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .tf-group {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .tf-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tf-btn.active { background: var(--gold); color: #0b0e11; }
+
+    .ohlc-bar {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: var(--bg-main);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .ohlc-bar span strong { color: var(--text-primary); margin-left: 4px; }
+
+    #candleChartContainer { width: 100%; height: 360px; position: relative; }
+    .chart-box { position: relative; height: 320px; display: flex; align-items: center; justify-content: center; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 11px 10px;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px 10px; border-bottom: 1px solid rgba(37, 46, 58, 0.65); vertical-align: middle; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .coin-cell { display: flex; align-items: center; gap: 10px; }
+    .coin-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+
+    .trade-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .trade-tab {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-secondary);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .trade-tab.active-buy { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+    .trade-tab.active-sell { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+
+    .tx-list { display: flex; flex-direction: column; gap: 8px; }
+    .tx-item {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      gap: 10px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      min-width: 240px;
+      max-width: 390px;
+    }
+
+    .toast.success { border-left: 4px solid var(--green); }
+    .toast.error { border-left: 4px solid var(--red); }
+    .toast.info { border-left: 4px solid var(--gold); }
+
+    .footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--text-secondary); font-size: 13px; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .demo-grid { grid-template-columns: 1fr; }
+      .main-container { padding: 14px; }
+      .navbar { padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN & REGISTER SCREEN ==================== -->
+  <section id="authSection" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-logo">
+        <div class="brand-icon">₿</div>
+        <div>
+          <h1 style="font-size: 20px; font-weight: 800;">CryptoVault PB2</h1>
+          <div style="font-size: 12px; color: var(--text-secondary);">1 User = 1 Portfolio • Live Candlestick • Admin Console</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="authTabLogin" type="button" class="auth-tab active" onclick="switchAuthTab('login')">Masuk (Login)</button>
+        <button id="authTabRegister" type="button" class="auth-tab" onclick="switchAuthTab('register')">Daftar Akun Baru</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Username</label>
+          <input id="loginUsername" class="input" type="text" placeholder="Masukkan username" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input id="loginPassword" class="input" type="password" placeholder="Masukkan password" required />
+        </div>
+        <div id="loginError" style="color: var(--red); font-size: 12px; margin-bottom: 12px;" class="hidden"></div>
+        <button type="submit" class="btn btn-gold btn-block">Masuk ke Platform</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden">
+        <div class="form-group">
+          <label class="form-label" for="regDisplayName">Nama Lengkap</label>
+          <input id="regDisplayName" class="input" type="text" placeholder="Contoh: Andi Pratama" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regUsername">Username</label>
+          <input id="regUsername" class="input" type="text" placeholder="huruf kecil / angka (min 3 karakter)" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regPassword">Password</label>
+          <input id="regPassword" class="input" type="password" placeholder="Minimal 4 karakter" required />
+        </div>
+        <div style="font-size:11px; color:var(--text-secondary); margin-bottom:12px;">
+          Akun baru otomatis mendapatkan <strong>1 Portfolio Pribadi</strong> + saldo awal <strong>$5,000.00</strong> untuk demo trading.
+        </div>
+        <div id="regError" style="color: var(--red); font-size: 12px; margin-bottom: 12px;" class="hidden"></div>
+        <button type="submit" class="btn btn-green btn-block">Buat Akun & Masuk</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP ==================== -->
+  <section id="appSection" class="hidden">
+    <nav class="navbar">
+      <div class="nav-left">
+        <div class="brand-icon" style="width: 36px; height: 36px; font-size: 17px;">₿</div>
+        <div>
+          <div class="nav-title">CryptoVault <span style="color: var(--gold);">PB2</span></div>
+          <div class="nav-sub">Kelompok 7 — Port 7777</div>
+        </div>
+        <span class="status-pill"><span class="dot"></span> LIVE • 2s</span>
+      </div>
+
+      <div class="nav-right">
+        <div class="weather-pill" title="Open-Meteo Public API">
+          <span>🌤️</span>
+          <span>Palu: <strong id="weatherTemp">--°C</strong></span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="userDisplay" style="font-size:13px; font-weight:600;">-</span>
+          <span id="roleBadge" class="role-badge role-user">USER</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Live CoinGecko Ticker Strip -->
+    <div id="tickerStrip" class="ticker-strip">
+      <span style="font-size: 12px; color: var(--text-secondary);">Memuat harga live CoinGecko...</span>
+    </div>
+
+    <main class="main-container">
+      <!-- ==================== USER TRADER VIEW ==================== -->
+      <div id="traderView" class="hidden">
+        <div class="banner-bar">
+          <div>
+            <div style="font-size:15px; font-weight:700;" id="traderPortfolioTitle">Portfolio Pribadi</div>
+            <div style="font-size:12px; color:var(--text-secondary);" id="traderPortfolioDesc">Akun terisolasi — 1 User = 1 Portfolio</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-green btn-sm" onclick="openTradeModal(null, 'buy')">⚡ Beli / Jual Koin</button>
+            <button class="btn btn-blue btn-sm" onclick="openWithdrawModal()">💸 Withdraw (WD)</button>
+            <button class="btn btn-ghost btn-sm" onclick="refreshAll()">↻ Sync Harga</button>
+          </div>
+        </div>
+
+        <!-- Trader KPI Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">
+              <span>Saldo Kas USD</span>
+              <button class="btn btn-blue btn-sm" style="padding:2px 8px; font-size:11px;" onclick="openWithdrawModal()">WD</button>
+            </div>
+            <div id="kpiCash" class="kpi-value mono" style="color: var(--gold);">$0.00</div>
+            <div class="kpi-sub">Dipakai untuk Buy / ditarik via WD</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Modal Aset (Invested)</div>
+            <div id="kpiInvested" class="kpi-value mono">$0.00</div>
+            <div class="kpi-sub">Total biaya pembelian aset</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Nilai Aset Crypto</div>
+            <div id="kpiCurrent" class="kpi-value mono">$0.00</div>
+            <div id="kpiTotalEquity" class="kpi-sub mono">Total Ekuitas: $0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Profit / Loss Aset</div>
+            <div id="kpiGainLoss" class="kpi-value mono">$0.00</div>
+            <div id="kpiGainPct" class="kpi-sub mono">0.00% ROI</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== ADMIN CONSOLE HEADER ==================== -->
+      <div id="adminView" class="hidden">
+        <div class="banner-bar">
+          <div>
+            <div style="font-size:15px; font-weight:700; color:var(--gold);">👑 Admin Management Console</div>
+            <div style="font-size:12px; color:var(--text-secondary);">Admin mengelola akun user, top-up saldo USD, tambah aset koin, dan bekukan akun (tanpa transaksi pribadi)</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="openAdminCreateUserModal()">+ Buat Akun User</button>
+            <button class="btn btn-ghost btn-sm" onclick="refreshAll()">↻ Refresh Data</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Akun Trader</div>
+            <div id="adminKpiUsers" class="kpi-value mono">0</div>
+            <div class="kpi-sub">Akun terdaftar (1 user = 1 portfolio)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Akun Aktif</div>
+            <div id="adminKpiActive" class="kpi-value mono up">0</div>
+            <div class="kpi-sub">Dapat login & transaksi normal</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Akun Dibekukan (Frozen)</div>
+            <div id="adminKpiFrozen" class="kpi-value mono down">0</div>
+            <div class="kpi-sub">Ditolak 403 saat akses/transaksi</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Total Saldo Kas User</div>
+            <div id="adminKpiCash" class="kpi-value mono" style="color:var(--gold);">$0.00</div>
+            <div class="kpi-sub">Akumulasi likuiditas USD seluruh user</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SHARED CANDLESTICK + ANALYTICS ==================== -->
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>🕯️ Trafik Candlestick Real-Time</span>
+              <select id="candleSymbolSelect" class="select" style="width:auto; padding:5px 10px; font-size:12px;">
+                <option value="BTC">BTC / USD</option>
+                <option value="ETH">ETH / USD</option>
+                <option value="BNB">BNB / USD</option>
+                <option value="SOL">SOL / USD</option>
+                <option value="XRP">XRP / USD</option>
+                <option value="ADA">ADA / USD</option>
+                <option value="DOGE">DOGE / USD</option>
+                <option value="AVAX">AVAX / USD</option>
+                <option value="LINK">LINK / USD</option>
+              </select>
+            </div>
+            <div class="tf-group" id="timeframeGroup">
+              <button class="tf-btn active" data-tf="1m">1m</button>
+              <button class="tf-btn" data-tf="5m">5m</button>
+              <button class="tf-btn" data-tf="15m">15m</button>
+              <button class="tf-btn" data-tf="1h">1H</button>
+              <button class="tf-btn" data-tf="7">7D</button>
+              <button class="tf-btn" data-tf="30">30D</button>
+            </div>
+          </div>
+
+          <div class="ohlc-bar mono">
+            <span>O:<strong id="ohlcOpen">-</strong></span>
+            <span>H:<strong id="ohlcHigh" class="up">-</strong></span>
+            <span>L:<strong id="ohlcLow" class="down">-</strong></span>
+            <span>C:<strong id="ohlcClose">-</strong></span>
+            <span style="margin-left:auto;">Sumber: <strong id="ohlcSource">-</strong> • <span id="lastSyncTime">-</span></span>
+          </div>
+
+          <div id="candleChartContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" id="analyticsCardTitle">📊 Analitik Portfolio</div>
+            <div class="tf-group" id="analyticsTabGroup">
+              <button id="tabAlloc" class="tf-btn active" onclick="switchAnalyticsTab('alloc')">Alokasi</button>
+              <button id="tabPerf" class="tf-btn" onclick="switchAnalyticsTab('perf')">Invested vs Value</button>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="portfolioChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TRADER HOLDINGS & WALLET LOGS ==================== -->
+      <div id="traderTables">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">💼 Aset Portfolio Saya (Holdings)</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-green btn-sm" onclick="openTradeModal(null, 'buy')">⚡ Beli Koin (Pakai Saldo USD)</button>
+              <button class="btn btn-blue btn-sm" onclick="openWithdrawModal()">💸 Tarik Dana (WD)</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Aset</th>
+                  <th>Jumlah</th>
+                  <th>Harga Beli Rata-Rata</th>
+                  <th>Harga Live</th>
+                  <th>Nilai Saat Ini</th>
+                  <th>Gain / Loss</th>
+                  <th>Aksi Trading</th>
+                </tr>
+              </thead>
+              <tbody id="holdingsTbody">
+                <tr><td colspan="7" class="empty-state">Memuat holdings...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧾 Riwayat Dompet (Top-Up, Tambah Aset, & Withdraw)</div>
+          </div>
+          <div id="traderWalletLogs" class="tx-list">
+            <div class="empty-state">Memuat riwayat dompet...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== ADMIN MANAGEMENT TABLES ==================== -->
+      <div id="adminTables" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">👥 Manajemen Akun User, Saldo, Aset & Pembekuan</div>
+            <button class="btn btn-gold btn-sm" onclick="openAdminCreateUserModal()">+ Buat Akun User</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Status</th>
+                  <th>Portfolio</th>
+                  <th>Saldo Kas USD</th>
+                  <th>Aset Dimiliki</th>
+                  <th>Aksi Admin</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTbody">
+                <tr><td colspan="6" class="empty-state">Memuat daftar akun...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧾 Audit Log Top-Up, Penambahan Aset & Withdraw User</div>
+          </div>
+          <div id="adminWalletLogs" class="tx-list">
+            <div class="empty-state">Memuat log aktivitas...</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <strong>Kelompok 7 — Rekayasa API (F09252013) | Universitas Tadulako</strong><br />
+        Linolian (F5512520060) • Abdul Aziz (F5512520065) • Abdullah Hanif (F5512520055) • Ryan Prasetya (F5512520053) • Yusuf Satrio Yudho (F5512520070)
+      </footer>
+    </main>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- User Trade Modal (Buy any coin using USD balance / Sell owned coin) -->
+  <div id="tradeModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Eksekusi Order Buy / Sell</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('tradeModal')">✕</button>
+      </div>
+      <div class="trade-tabs">
+        <button id="tabBuy" type="button" class="trade-tab active-buy" onclick="setTradeType('buy')">BELI (BUY)</button>
+        <button id="tabSell" type="button" class="trade-tab" onclick="setTradeType('sell')">JUAL (SELL)</button>
+      </div>
+      <form id="tradeForm">
+        <div class="form-group">
+          <label class="form-label">Pilih Koin</label>
+          <select id="tradeSymbolSelect" class="select">
+            <option value="BTC">BTC — Bitcoin</option>
+            <option value="ETH">ETH — Ethereum</option>
+            <option value="BNB">BNB — BNB</option>
+            <option value="SOL">SOL — Solana</option>
+            <option value="XRP">XRP — XRP</option>
+            <option value="ADA">ADA — Cardano</option>
+            <option value="DOGE">DOGE — Dogecoin</option>
+            <option value="AVAX">AVAX — Avalanche</option>
+            <option value="LINK">LINK — Chainlink</option>
+          </select>
+          <div id="tradeOwnedInfo" style="font-size:11px; color:var(--text-secondary); margin-top:4px;">-</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jumlah Koin</label>
+          <input id="tradeQty" class="input mono" type="number" step="any" min="0.000001" placeholder="0.1" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga Eksekusi (USD)</label>
+          <div style="display:flex; gap:8px;">
+            <input id="tradePrice" class="input mono" type="number" step="any" min="0" required />
+            <button type="button" class="btn btn-ghost btn-sm" onclick="fillLiveTradePrice()">Harga Live</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan (Opsional)</label>
+          <input id="tradeNotes" class="input" type="text" placeholder="DCA / Take profit..." />
+        </div>
+        <div style="background:var(--bg-main); border:1px solid var(--border); padding:10px 12px; border-radius:8px; margin-bottom:14px; font-size:12px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="color:var(--text-secondary);">Saldo Kas USD Tersedia:</span>
+            <strong id="tradeCashAvailable" class="mono" style="color:var(--gold);">$0.00</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--text-secondary);">Estimasi Nilai Order:</span>
+            <strong id="tradeTotalPreview" class="mono">$0.00</strong>
+          </div>
+        </div>
+        <button id="tradeSubmitBtn" type="submit" class="btn btn-green btn-block">Eksekusi BUY</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Withdraw (WD) Modal -->
+  <div id="withdrawModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💸 Withdraw Saldo (WD)</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('withdrawModal')">✕</button>
+      </div>
+      <form id="withdrawForm">
+        <div style="background:var(--bg-main); border:1px solid var(--border); padding:10px 12px; border-radius:8px; margin-bottom:14px; font-size:12px; display:flex; justify-content:space-between;">
+          <span style="color:var(--text-secondary);">Saldo Dapat Ditarik:</span>
+          <strong id="wdAvailableCash" class="mono" style="color:var(--gold);">$0.00</strong>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nominal Penarikan (USD)</label>
+          <input id="wdAmount" class="input mono" type="number" step="0.01" min="1" placeholder="500" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Metode / Bank Tujuan</label>
+          <select id="wdChannel" class="select">
+            <option value="Bank BCA">Bank BCA</option>
+            <option value="Bank Mandiri">Bank Mandiri</option>
+            <option value="Bank BRI">Bank BRI</option>
+            <option value="DANA E-Wallet">DANA E-Wallet</option>
+            <option value="OVO E-Wallet">OVO E-Wallet</option>
+            <option value="USDT (TRC20)">USDT (TRC20)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nomor Rekening / Alamat Tujuan</label>
+          <input id="wdAccount" class="input mono" type="text" placeholder="Contoh: 1234567890 a.n. Lino" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan (Opsional)</label>
+          <input id="wdNotes" class="input" type="text" placeholder="Penarikan profit mingguan..." />
+        </div>
+        <button type="submit" class="btn btn-blue btn-block">Proses Withdraw Sekarang</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Transaction History Modal -->
+  <div id="historyModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="historyModalTitle">Riwayat Transaksi</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('historyModal')">✕</button>
+      </div>
+      <div id="historyList" class="tx-list"></div>
+    </div>
+  </div>
+
+  <!-- Admin: Create User Modal -->
+  <div id="adminCreateUserModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>+ Buat Akun Trader Baru</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('adminCreateUserModal')">✕</button>
+      </div>
+      <form id="adminCreateUserForm">
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap</label>
+          <input id="adminNewDisplay" class="input" type="text" placeholder="Contoh: Trader Yusuf" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input id="adminNewUsername" class="input" type="text" placeholder="yusuf (min 3 karakter)" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input id="adminNewPassword" class="input" type="password" placeholder="Minimal 4 karakter" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Saldo Awal USD (Opsional)</label>
+          <input id="adminNewBalance" class="input mono" type="number" step="0.01" min="0" value="5000" />
+        </div>
+        <button type="submit" class="btn btn-gold btn-block">Buat Akun & Portfolio</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin: Top-Up Cash Modal -->
+  <div id="adminTopUpModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="adminTopUpTitle">Top-Up Saldo USD User</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('adminTopUpModal')">✕</button>
+      </div>
+      <form id="adminTopUpForm">
+        <input type="hidden" id="topUpPortfolioId" />
+        <div class="form-group">
+          <label class="form-label">Nominal Top-Up (USD)</label>
+          <input id="topUpAmount" class="input mono" type="number" step="0.01" min="1" value="2500" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan Admin</label>
+          <input id="topUpNotes" class="input" type="text" placeholder="Top-up deposit verifikasi admin" />
+        </div>
+        <button type="submit" class="btn btn-gold btn-block">Kirim Saldo USD</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin: Grant Asset Modal -->
+  <div id="adminGrantAssetModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="adminGrantTitle">Tambah Aset Koin ke User</h3>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('adminGrantAssetModal')">✕</button>
+      </div>
+      <form id="adminGrantAssetForm">
+        <input type="hidden" id="grantPortfolioId" />
+        <div class="form-group">
+          <label class="form-label">Simbol Koin</label>
+          <select id="grantSymbol" class="select">
+            <option value="BTC">BTC — Bitcoin</option>
+            <option value="ETH">ETH — Ethereum</option>
+            <option value="BNB">BNB — BNB</option>
+            <option value="SOL">SOL — Solana</option>
+            <option value="XRP">XRP — XRP</option>
+            <option value="ADA">ADA — Cardano</option>
+            <option value="DOGE">DOGE — Dogecoin</option>
+            <option value="AVAX">AVAX — Avalanche</option>
+            <option value="LINK">LINK — Chainlink</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jumlah Aset (Quantity)</label>
+          <input id="grantQty" class="input mono" type="number" step="any" min="0.000001" value="0.5" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga Referensi (USD)</label>
+          <input id="grantPrice" class="input mono" type="number" step="any" min="0" required />
+        </div>
+        <button type="submit" class="btn btn-green btn-block">Tambahkan Aset ke Portfolio User</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    const API_BASE = '';
+    const API_KEY = 'crypto-portfolio-api-key-2026';
+
+    const state = {
+      token: localStorage.getItem('cv_token') || '',
+      user: JSON.parse(localStorage.getItem('cv_user') || 'null'),
+      portfolio: null,
+      performance: null,
+      adminUsers: [],
+      ticker: {},
+      candleSymbol: 'BTC',
+      candleTf: '1m',
+      analyticsTab: 'alloc',
+      tradeType: 'buy',
+      lwChart: null,
+      candleSeries: null,
+      portfolioChart: null,
+      candleTimer: null,
+      pollTimer: null,
+    };
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function fmtUSD(val) {
+      const num = Number(val) || 0;
+      const abs = Math.abs(num);
+      const decimals = abs > 0 && abs < 1 ? 4 : 2;
+      return (num < 0 ? '-$' : '$') + Math.abs(num).toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }
+
+    async function apiFetch(path, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'X-API-Key': API_KEY,
+        ...(options.headers || {}),
+      };
+      if (state.token) {
+        headers['Authorization'] = `Bearer ${state.token}`;
+      }
+      const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && path !== '/v2/login' && path !== '/v2/register') {
+        logout();
+        throw new Error(data.error || 'Sesi berakhir, silakan login ulang');
+      }
+      if (res.status === 403 && data.error && data.error.toLowerCase().includes('dibekukan')) {
+        logout();
+        throw new Error(data.error);
+      }
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('authTabLogin').classList.toggle('active', isLogin);
+      document.getElementById('authTabRegister').classList.toggle('active', !isLogin);
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('regError').classList.add('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // ==================== AUTH ====================
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('loginError');
+      errBox.classList.add('hidden');
+      try {
+        const res = await apiFetch('/v2/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            username: document.getElementById('loginUsername').value.trim(),
+            password: document.getElementById('loginPassword').value,
+          }),
+        });
+        saveSessionAndEnter(res, `Selamat datang, ${res.displayName} (${res.role})`);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('regError');
+      errBox.classList.add('hidden');
+      try {
+        const res = await apiFetch('/v2/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            displayName: document.getElementById('regDisplayName').value.trim(),
+            username: document.getElementById('regUsername').value.trim(),
+            password: document.getElementById('regPassword').value,
+          }),
+        });
+        saveSessionAndEnter(res, `Akun ${res.username} berhasil dibuat dengan saldo awal $5,000!`);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    function saveSessionAndEnter(res, msg) {
+      state.token = res.token;
+      state.user = {
+        username: res.username,
+        displayName: res.displayName,
+        role: res.role,
+        portfolioId: res.portfolioId,
+      };
+      localStorage.setItem('cv_token', state.token);
+      localStorage.setItem('cv_user', JSON.stringify(state.user));
+      showToast(msg, 'success');
+      enterApp();
+    }
+
+    function logout() {
+      if (state.candleTimer) {
+        clearInterval(state.candleTimer);
+        state.candleTimer = null;
+      }
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+      state.token = '';
+      state.user = null;
+      state.portfolio = null;
+      state.performance = null;
+      localStorage.removeItem('cv_token');
+      localStorage.removeItem('cv_user');
+      document.getElementById('appSection').classList.add('hidden');
+      document.getElementById('authSection').classList.remove('hidden');
+    }
+
+    function applyRoleUI() {
+      const isAdmin = state.user?.role === 'admin';
+      document.getElementById('userDisplay').textContent = state.user?.displayName || state.user?.username || '-';
+      const badge = document.getElementById('roleBadge');
+      badge.textContent = isAdmin ? 'ADMIN' : 'TRADER';
+      badge.className = `role-badge ${isAdmin ? 'role-admin' : 'role-user'}`;
+
+      document.getElementById('traderView').classList.toggle('hidden', isAdmin);
+      document.getElementById('traderTables').classList.toggle('hidden', isAdmin);
+      document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminTables').classList.toggle('hidden', !isAdmin);
+
+      document.getElementById('analyticsCardTitle').textContent = isAdmin
+        ? '📊 Distribusi Saldo Kas User'
+        : '📊 Analitik Portfolio Saya';
+      document.getElementById('analyticsTabGroup').classList.toggle('hidden', isAdmin);
+    }
+
+    async function enterApp() {
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      applyRoleUI();
+      initCandleChart();
+      await refreshAll();
+
+      if (state.candleTimer) clearInterval(state.candleTimer);
+      state.candleTimer = setInterval(liveCandleTick, 2000);
+
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      state.pollTimer = setInterval(liveTickSync, 8000);
+    }
+
+    // ==================== REAL-TIME SYNC (2s CANDLE / 8s PORTFOLIO) ====================
+    async function liveCandleTick() {
+      if (!state.token) return;
+      const isIntraday = ['1m', '5m', '15m', '1h'].includes(state.candleTf);
+      if (!isIntraday) return;
+      try {
+        await loadCandles(false);
+      } catch (err) {
+        console.warn('Live candle skip:', err.message);
+      }
+    }
+
+    async function liveTickSync() {
+      if (!state.token) return;
+      try {
+        await Promise.all([loadTicker(), loadCandles(false)]);
+        if (state.user?.role === 'admin') {
+          await loadAdminDashboard();
+        } else {
+          await loadTraderPortfolio();
+        }
+      } catch (err) {
+        console.warn('Live sync skip:', err.message);
+      }
+    }
+
+    async function loadWeather() {
+      try {
+        const data = await apiFetch('/v2/portfolio-weather');
+        const temp = data.current?.temperature ?? data.default?.current?.temperature ?? 29;
+        document.getElementById('weatherTemp').textContent = `${temp}°C`;
+      } catch {
+        document.getElementById('weatherTemp').textContent = '29°C';
+      }
+    }
+
+    async function loadTicker() {
+      const res = await apiFetch('/v2/market/ticker');
+      const strip = document.getElementById('tickerStrip');
+      strip.innerHTML = '';
+      state.ticker = {};
+      (res.coins || []).forEach(c => {
+        state.ticker[c.symbol] = c.price;
+        const up = c.change24h >= 0;
+        const item = document.createElement('div');
+        item.className = `ticker-item ${c.symbol === state.candleSymbol ? 'active' : ''}`;
+        item.innerHTML = `
+          <span class="ticker-sym">${c.symbol}</span>
+          <span class="mono">${fmtUSD(c.price)}</span>
+          <span class="mono ${up ? 'up' : 'down'}">${up ? '+' : ''}${c.change24h}%</span>
+        `;
+        item.onclick = () => {
+          state.candleSymbol = c.symbol;
+          document.getElementById('candleSymbolSelect').value = c.symbol;
+          loadTicker();
+          loadCandles(true);
+        };
+        strip.appendChild(item);
+      });
+    }
+
+    // ==================== TRADER PORTFOLIO ====================
+    async function loadTraderPortfolio() {
+      const portfolios = await apiFetch('/v2/portfolios');
+      if (!Array.isArray(portfolios) || portfolios.length === 0) return;
+
+      state.portfolio = portfolios[0];
+      document.getElementById('traderPortfolioTitle').textContent = `${state.portfolio.name} (#${state.portfolio.id})`;
+      document.getElementById('traderPortfolioDesc').textContent = `${state.portfolio.description || 'Portfolio pribadi'} • Pemilik: @${state.portfolio.ownerUsername}`;
+
+      const [perf, logs] = await Promise.all([
+        apiFetch(`/v2/portfolios/${state.portfolio.id}/performance`),
+        apiFetch('/v2/wallet/logs'),
+      ]);
+      state.performance = perf;
+      renderTraderPerformance(perf);
+      renderWalletLogs('traderWalletLogs', logs);
+    }
+
+    function renderTraderPerformance(perf) {
+      const s = perf.summary || {};
+      const cash = perf.cashBalance ?? state.portfolio?.cashBalance ?? 0;
+      const holdings = perf.holdings || [];
+      const gain = s.totalGainLoss || 0;
+      const pct = s.totalGainLossPercent || 0;
+      const equity = cash + (s.totalCurrentValue || 0);
+
+      document.getElementById('kpiCash').textContent = fmtUSD(cash);
+      document.getElementById('kpiInvested').textContent = fmtUSD(s.totalInvested);
+      document.getElementById('kpiCurrent').textContent = fmtUSD(s.totalCurrentValue);
+      document.getElementById('kpiTotalEquity').textContent = `Total Ekuitas: ${fmtUSD(equity)}`;
+
+      const glEl = document.getElementById('kpiGainLoss');
+      const pctEl = document.getElementById('kpiGainPct');
+      glEl.textContent = `${gain >= 0 ? '+' : ''}${fmtUSD(gain)}`;
+      glEl.className = `kpi-value mono ${gain >= 0 ? 'up' : 'down'}`;
+      pctEl.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% ROI`;
+      pctEl.className = `kpi-sub mono ${pct >= 0 ? 'up' : 'down'}`;
+
+      const tbody = document.getElementById('holdingsTbody');
+      if (holdings.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Belum ada aset crypto. Klik "Beli Koin" untuk mulai investasi menggunakan saldo USD!</td></tr>';
+      } else {
+        tbody.innerHTML = holdings.map(h => {
+          const isUp = h.gainLoss >= 0;
+          return `
+            <tr>
+              <td>
+                <div class="coin-cell">
+                  <div class="coin-avatar">${h.symbol}</div>
+                  <div>
+                    <strong>${h.symbol}</strong>
+                    <div style="font-size:11px; color:var(--text-secondary);">${h.transactionCount} transaksi</div>
+                  </div>
+                </div>
+              </td>
+              <td class="mono">${h.quantity}</td>
+              <td class="mono">${fmtUSD(h.averageCostPerUnit)}</td>
+              <td class="mono">${fmtUSD(h.currentPrice)}</td>
+              <td class="mono"><strong>${fmtUSD(h.currentValue)}</strong></td>
+              <td class="mono ${isUp ? 'up' : 'down'}">${isUp ? '+' : ''}${fmtUSD(h.gainLoss)} (${isUp ? '+' : ''}${h.gainLossPercent}%)</td>
+              <td>
+                <div class="actions-cell">
+                  <button class="btn btn-green btn-sm" onclick="openTradeModal('${h.symbol}', 'buy')">Buy</button>
+                  <button class="btn btn-red btn-sm" onclick="openTradeModal('${h.symbol}', 'sell')">Sell</button>
+                  <button class="btn btn-ghost btn-sm" onclick="openHistory(${h.holdingId}, '${h.symbol}')">Riwayat</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderTraderChart(holdings);
+    }
+
+    function renderWalletLogs(targetId, logs) {
+      const container = document.getElementById(targetId);
+      if (!Array.isArray(logs) || logs.length === 0) {
+        container.innerHTML = '<div class="empty-state">Belum ada riwayat Top-Up, Penambahan Aset, atau Withdraw.</div>';
+        return;
+      }
+      container.innerHTML = logs.slice().reverse().slice(0, 15).map(l => {
+        const label = l.type === 'withdraw' ? 'WITHDRAW (WD)' : l.type === 'grant_asset' ? 'TAMBAH ASET (ADMIN)' : 'TOP-UP SALDO';
+        const cls = l.type === 'withdraw' ? 'down' : 'up';
+        return `
+          <div class="tx-item">
+            <div>
+              <strong class="${cls}">${label}</strong>
+              <span style="margin-left:8px; color:var(--text-primary);">@${escapeHtml(l.username)} → ${escapeHtml(l.destination)}</span>
+              <div style="color:var(--text-secondary); font-size:11px; margin-top:2px;">
+                ${new Date(l.createdAt).toLocaleString('id-ID')} • Oleh: ${escapeHtml(l.executedBy)} ${l.notes ? '• ' + escapeHtml(l.notes) : ''}
+              </div>
+            </div>
+            <strong class="mono ${cls}">${l.type === 'withdraw' ? '-' : '+'}${fmtUSD(l.amountUsd)}</strong>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== ADMIN CONSOLE ====================
+    async function loadAdminDashboard() {
+      const [users, logs] = await Promise.all([
+        apiFetch('/v2/admin/users'),
+        apiFetch('/v2/wallet/logs'),
+      ]);
+      state.adminUsers = users;
+      const traders = users.filter(u => u.role === 'user');
+      const activeCount = traders.filter(u => u.status === 'active').length;
+      const frozenCount = traders.filter(u => u.status === 'frozen').length;
+      const totalCash = traders.reduce((sum, u) => sum + (Number(u.cashBalance) || 0), 0);
+
+      document.getElementById('adminKpiUsers').textContent = traders.length;
+      document.getElementById('adminKpiActive').textContent = activeCount;
+      document.getElementById('adminKpiFrozen').textContent = frozenCount;
+      document.getElementById('adminKpiCash').textContent = fmtUSD(totalCash);
+
+      const tbody = document.getElementById('adminUsersTbody');
+      tbody.innerHTML = users.map(u => {
+        const isFrozen = u.status === 'frozen';
+        const isAdminRow = u.role === 'admin';
+        const assetText = (u.holdings || []).length
+          ? u.holdings.map(h => `${escapeHtml(h.symbol)}: ${h.quantity}`).join(', ')
+          : '<span style="color:var(--text-muted);">Belum ada aset</span>';
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(u.displayName)}</strong>
+              <div style="font-size:11px; color:var(--text-secondary);">@${escapeHtml(u.username)} • ${escapeHtml(u.role.toUpperCase())}</div>
+            </td>
+            <td><span class="${isFrozen ? 'badge-frozen' : 'badge-active'}">${u.status.toUpperCase()}</span></td>
+            <td class="mono">${u.portfolioId ? `#${u.portfolioId}` : '-'}</td>
+            <td class="mono" style="color:var(--gold); font-weight:600;">${isAdminRow ? '-' : fmtUSD(u.cashBalance)}</td>
+            <td style="font-size:12px;">${isAdminRow ? '<span style="color:var(--text-muted);">Pengelola Sistem</span>' : assetText}</td>
+            <td>
+              ${isAdminRow ? '<span style="font-size:11px; color:var(--text-muted);">Akun Admin Utama</span>' : `
+                <div class="actions-cell">
+                  <button class="btn btn-gold btn-sm" onclick="openAdminTopUp(${u.portfolioId}, '${u.username}')">+ Saldo</button>
+                  <button class="btn btn-green btn-sm" onclick="openAdminGrant(${u.portfolioId}, '${u.username}')">+ Aset</button>
+                  <button class="btn ${isFrozen ? 'btn-blue' : 'btn-red'} btn-sm" onclick="toggleFreezeUser('${u.username}', '${isFrozen ? 'active' : 'frozen'}')">
+                    ${isFrozen ? 'Aktifkan' : 'Bekukan'}
+                  </button>
+                </div>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderAdminChart(traders);
+      renderWalletLogs('adminWalletLogs', logs);
+    }
+
+    // ==================== CANDLESTICK CHART ====================
+    function initCandleChart() {
+      if (state.lwChart || typeof LightweightCharts === 'undefined') return;
+      const container = document.getElementById('candleChartContainer');
+      const chart = LightweightCharts.createChart(container, {
+        width: container.clientWidth,
+        height: 360,
+        layout: { background: { color: '#141920' }, textColor: '#848e9c' },
+        grid: {
+          vertLines: { color: 'rgba(37, 46, 58, 0.5)' },
+          horzLines: { color: 'rgba(37, 46, 58, 0.5)' },
+        },
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+        rightPriceScale: { borderColor: '#252e3a' },
+        localization: {
+          timeFormatter: (time) => {
+            const d = new Date(Number(time) * 1000);
+            return d.toLocaleString('id-ID', {
+              day: '2-digit',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+            });
+          },
+        },
+        timeScale: {
+          borderColor: '#252e3a',
+          timeVisible: true,
+          secondsVisible: false,
+          tickMarkFormatter: (time, tickMarkType) => {
+            const d = new Date(Number(time) * 1000);
+            if (tickMarkType <= 2) {
+              return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+            }
+            return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false });
+          },
+        },
+      });
+
+      const candleSeries = chart.addCandlestickSeries({
+        upColor: '#0ecb81',
+        downColor: '#f6465d',
+        borderVisible: false,
+        wickUpColor: '#0ecb81',
+        wickDownColor: '#f6465d',
+      });
+
+      chart.subscribeCrosshairMove(param => {
+        if (!param.time || !param.seriesData) return;
+        const bar = param.seriesData.get(candleSeries);
+        if (bar) updateOhlcBar(bar);
+      });
+
+      window.addEventListener('resize', () => {
+        chart.applyOptions({ width: container.clientWidth });
+      });
+
+      state.lwChart = chart;
+      state.candleSeries = candleSeries;
+    }
+
+    function updateOhlcBar(bar) {
+      document.getElementById('ohlcOpen').textContent = fmtUSD(bar.open);
+      document.getElementById('ohlcHigh').textContent = fmtUSD(bar.high);
+      document.getElementById('ohlcLow').textContent = fmtUSD(bar.low);
+      document.getElementById('ohlcClose').textContent = fmtUSD(bar.close);
+    }
+
+    async function loadCandles(shouldFit = false) {
+      const res = await apiFetch(`/v2/market/ohlc?symbol=${state.candleSymbol}&interval=${state.candleTf}`);
+      const candles = res.candles || [];
+      const srcMap = { binance: 'Binance Real-Time', coingecko: 'CoinGecko Live', fallback: 'Fail-safe Cache' };
+      document.getElementById('ohlcSource').textContent = srcMap[res.source] || res.source;
+      document.getElementById('lastSyncTime').textContent = new Date().toLocaleTimeString('id-ID');
+      if (candles.length > 0) updateOhlcBar(candles[candles.length - 1]);
+      if (state.candleSeries) {
+        state.candleSeries.setData(candles);
+        if (shouldFit) state.lwChart.timeScale().fitContent();
+      }
+    }
+
+    // ==================== CHART.JS ANALYTICS ====================
+    function switchAnalyticsTab(tab) {
+      state.analyticsTab = tab;
+      document.getElementById('tabAlloc').classList.toggle('active', tab === 'alloc');
+      document.getElementById('tabPerf').classList.toggle('active', tab === 'perf');
+      renderTraderChart(state.performance?.holdings || []);
+    }
+
+    function renderTraderChart(holdings) {
+      if (typeof Chart === 'undefined') return;
+      const ctx = document.getElementById('portfolioChart').getContext('2d');
+      if (state.portfolioChart) state.portfolioChart.destroy();
+      const labels = holdings.length ? holdings.map(h => h.symbol) : ['Kosong'];
+      const palette = ['#f0b90b', '#0ecb81', '#3861fb', '#f6465d', '#9b51e0', '#00b8d9'];
+
+      if (state.analyticsTab === 'alloc') {
+        state.portfolioChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [{
+              data: holdings.length ? holdings.map(h => Math.max(0.01, h.currentValue || h.investedAmount || 0)) : [1],
+              backgroundColor: holdings.length ? palette : ['#252e3a'],
+              borderColor: '#141920',
+              borderWidth: 2,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: '#eaecef', padding: 14 } } },
+          },
+        });
+      } else {
+        state.portfolioChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Invested ($)', data: holdings.map(h => h.investedAmount), backgroundColor: '#3861fb', borderRadius: 6 },
+              { label: 'Current Value ($)', data: holdings.map(h => h.currentValue), backgroundColor: '#0ecb81', borderRadius: 6 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { ticks: { color: '#848e9c' }, grid: { color: 'rgba(37,46,58,0.4)' } },
+              y: { ticks: { color: '#848e9c' }, grid: { color: 'rgba(37,46,58,0.4)' } },
+            },
+            plugins: { legend: { position: 'bottom', labels: { color: '#eaecef' } } },
+          },
+        });
+      }
+    }
+
+    function renderAdminChart(traders) {
+      if (typeof Chart === 'undefined') return;
+      const ctx = document.getElementById('portfolioChart').getContext('2d');
+      if (state.portfolioChart) state.portfolioChart.destroy();
+      state.portfolioChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: traders.map(u => `@${u.username}`),
+          datasets: [{
+            label: 'Saldo Kas USD',
+            data: traders.map(u => u.cashBalance || 0),
+            backgroundColor: traders.map(u => u.status === 'frozen' ? '#f6465d' : '#f0b90b'),
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: '#848e9c' }, grid: { color: 'rgba(37,46,58,0.4)' } },
+            y: { ticks: { color: '#848e9c' }, grid: { color: 'rgba(37,46,58,0.4)' } },
+          },
+          plugins: { legend: { position: 'bottom', labels: { color: '#eaecef' } } },
+        },
+      });
+    }
+
+    // ==================== CHART CONTROLS ====================
+    document.getElementById('candleSymbolSelect').addEventListener('change', (e) => {
+      state.candleSymbol = e.target.value;
+      loadTicker();
+      loadCandles(true);
+    });
+
+    document.querySelectorAll('#timeframeGroup .tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#timeframeGroup .tf-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.candleTf = btn.dataset.tf;
+        loadCandles(true);
+      });
+    });
+
+    // ==================== TRADER ACTIONS (BUY / SELL / WD) ====================
+    function setTradeType(type) {
+      state.tradeType = type;
+      document.getElementById('tabBuy').className = `trade-tab ${type === 'buy' ? 'active-buy' : ''}`;
+      document.getElementById('tabSell').className = `trade-tab ${type === 'sell' ? 'active-sell' : ''}`;
+      const btn = document.getElementById('tradeSubmitBtn');
+      btn.textContent = type === 'buy' ? 'Eksekusi BUY (Kurangi Saldo USD)' : 'Eksekusi SELL (Tambah Saldo USD)';
+      btn.className = `btn btn-block ${type === 'buy' ? 'btn-green' : 'btn-red'}`;
+    }
+
+    function updateTradeCoinInfo() {
+      const sym = document.getElementById('tradeSymbolSelect').value;
+      const owned = (state.performance?.holdings || []).find(h => h.symbol === sym);
+      document.getElementById('tradeOwnedInfo').textContent = owned
+        ? `Dimiliki saat ini: ${owned.quantity} ${sym} (Live: ${fmtUSD(owned.currentPrice)})`
+        : `Belum dimiliki (akan dibuat otomatis jika BUY)`;
+      fillLiveTradePrice();
+    }
+
+    function fillLiveTradePrice() {
+      const sym = document.getElementById('tradeSymbolSelect').value;
+      const owned = (state.performance?.holdings || []).find(h => h.symbol === sym);
+      const price = state.ticker[sym] || owned?.currentPrice || 0;
+      document.getElementById('tradePrice').value = price;
+      updateTradePreview();
+    }
+
+    function updateTradePreview() {
+      const qty = Number(document.getElementById('tradeQty').value) || 0;
+      const price = Number(document.getElementById('tradePrice').value) || 0;
+      document.getElementById('tradeTotalPreview').textContent = fmtUSD(qty * price);
+    }
+
+    document.getElementById('tradeSymbolSelect').addEventListener('change', updateTradeCoinInfo);
+    document.getElementById('tradeQty').addEventListener('input', updateTradePreview);
+    document.getElementById('tradePrice').addEventListener('input', updateTradePreview);
+
+    function openTradeModal(symbol = null, type = 'buy') {
+      if (symbol) document.getElementById('tradeSymbolSelect').value = symbol;
+      setTradeType(type);
+      document.getElementById('tradeQty').value = '0.1';
+      document.getElementById('tradeNotes').value = '';
+      document.getElementById('tradeCashAvailable').textContent = fmtUSD(state.performance?.cashBalance ?? state.portfolio?.cashBalance ?? 0);
+      updateTradeCoinInfo();
+      document.getElementById('tradeModal').classList.remove('hidden');
+    }
+
+    document.getElementById('tradeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/v2/trade', {
+          method: 'POST',
+          body: JSON.stringify({
+            portfolioId: state.portfolio.id,
+            symbol: document.getElementById('tradeSymbolSelect').value,
+            type: state.tradeType,
+            quantity: Number(document.getElementById('tradeQty').value),
+            price: Number(document.getElementById('tradePrice').value),
+            notes: document.getElementById('tradeNotes').value.trim(),
+          }),
+        });
+        closeModal('tradeModal');
+        showToast(`Order ${state.tradeType.toUpperCase()} berhasil dieksekusi!`, 'success');
+        await loadTraderPortfolio();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    function openWithdrawModal() {
+      const cash = state.performance?.cashBalance ?? state.portfolio?.cashBalance ?? 0;
+      document.getElementById('wdAvailableCash').textContent = fmtUSD(cash);
+      document.getElementById('wdAmount').value = '';
+      document.getElementById('wdAccount').value = '';
+      document.getElementById('wdNotes').value = '';
+      document.getElementById('withdrawModal').classList.remove('hidden');
+    }
+
+    document.getElementById('withdrawForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const channel = document.getElementById('wdChannel').value;
+        const account = document.getElementById('wdAccount').value.trim();
+        await apiFetch('/v2/wallet/withdraw', {
+          method: 'POST',
+          body: JSON.stringify({
+            portfolioId: state.portfolio.id,
+            amountUsd: Number(document.getElementById('wdAmount').value),
+            destination: `${channel} (${account})`,
+            notes: document.getElementById('wdNotes').value.trim(),
+          }),
+        });
+        closeModal('withdrawModal');
+        showToast('Withdraw berhasil diproses!', 'success');
+        await loadTraderPortfolio();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    async function openHistory(holdingId, symbol) {
+      document.getElementById('historyModalTitle').textContent = `Riwayat Transaksi — ${symbol}`;
+      const list = document.getElementById('historyList');
+      list.innerHTML = '<div class="empty-state">Memuat transaksi...</div>';
+      document.getElementById('historyModal').classList.remove('hidden');
+      try {
+        const txs = await apiFetch(`/v2/holdings/${holdingId}/transactions`);
+        if (!Array.isArray(txs) || txs.length === 0) {
+          list.innerHTML = '<div class="empty-state">Belum ada riwayat transaksi.</div>';
+          return;
+        }
+        list.innerHTML = txs.slice().reverse().map(tx => `
+          <div class="tx-item">
+            <div>
+              <strong class="${tx.type === 'buy' ? 'up' : 'down'}">${tx.type.toUpperCase()}</strong>
+              <span class="mono" style="margin-left:8px;">${tx.quantity} ${symbol} @ ${fmtUSD(tx.price)}</span>
+              <div style="color:var(--text-secondary); font-size:11px; margin-top:2px;">
+                ${new Date(tx.transactionDate || tx.createdAt).toLocaleString('id-ID')} ${tx.notes ? '• ' + tx.notes : ''}
+              </div>
+            </div>
+            <strong class="mono">${fmtUSD(tx.quantity * tx.price)}</strong>
+          </div>
+        `).join('');
+      } catch (err) {
+        list.innerHTML = `<div class="empty-state" style="color:var(--red);">${err.message}</div>`;
+      }
+    }
+
+    // ==================== ADMIN ACTIONS ====================
+    function openAdminCreateUserModal() {
+      document.getElementById('adminNewDisplay').value = '';
+      document.getElementById('adminNewUsername').value = '';
+      document.getElementById('adminNewPassword').value = '';
+      document.getElementById('adminNewBalance').value = '5000';
+      document.getElementById('adminCreateUserModal').classList.remove('hidden');
+    }
+
+    document.getElementById('adminCreateUserForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch('/v2/admin/users', {
+          method: 'POST',
+          body: JSON.stringify({
+            displayName: document.getElementById('adminNewDisplay').value.trim(),
+            username: document.getElementById('adminNewUsername').value.trim(),
+            password: document.getElementById('adminNewPassword').value,
+            initialBalance: Number(document.getElementById('adminNewBalance').value) || 0,
+          }),
+        });
+        closeModal('adminCreateUserModal');
+        showToast(`Akun @${res.username} & portfolio #${res.portfolioId} berhasil dibuat!`, 'success');
+        await loadAdminDashboard();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    function openAdminTopUp(portfolioId, username) {
+      document.getElementById('adminTopUpTitle').textContent = `Top-Up Saldo USD — @${username}`;
+      document.getElementById('topUpPortfolioId').value = portfolioId;
+      document.getElementById('topUpAmount').value = '2500';
+      document.getElementById('topUpNotes').value = '';
+      document.getElementById('adminTopUpModal').classList.remove('hidden');
+    }
+
+    document.getElementById('adminTopUpForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch('/v2/admin/topup', {
+          method: 'POST',
+          body: JSON.stringify({
+            portfolioId: Number(document.getElementById('topUpPortfolioId').value),
+            amountUsd: Number(document.getElementById('topUpAmount').value),
+            notes: document.getElementById('topUpNotes').value.trim(),
+          }),
+        });
+        closeModal('adminTopUpModal');
+        showToast(res.message, 'success');
+        await loadAdminDashboard();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    function openAdminGrant(portfolioId, username) {
+      document.getElementById('adminGrantTitle').textContent = `Tambah Aset Koin — @${username}`;
+      document.getElementById('grantPortfolioId').value = portfolioId;
+      const sym = document.getElementById('grantSymbol').value;
+      document.getElementById('grantQty').value = '0.5';
+      document.getElementById('grantPrice').value = state.ticker[sym] || 0;
+      document.getElementById('adminGrantAssetModal').classList.remove('hidden');
+    }
+
+    document.getElementById('grantSymbol').addEventListener('change', (e) => {
+      if (state.ticker[e.target.value]) {
+        document.getElementById('grantPrice').value = state.ticker[e.target.value];
+      }
+    });
+
+    document.getElementById('adminGrantAssetForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await apiFetch('/v2/admin/grant-asset', {
+          method: 'POST',
+          body: JSON.stringify({
+            portfolioId: Number(document.getElementById('grantPortfolioId').value),
+            symbol: document.getElementById('grantSymbol').value,
+            quantity: Number(document.getElementById('grantQty').value),
+            purchasePrice: Number(document.getElementById('grantPrice').value),
+          }),
+        });
+        closeModal('adminGrantAssetModal');
+        showToast(res.message, 'success');
+        await loadAdminDashboard();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    async function toggleFreezeUser(username, nextStatus) {
+      const verb = nextStatus === 'frozen' ? 'membekukan' : 'mengaktifkan kembali';
+      if (!confirm(`Yakin ingin ${verb} akun @${username}?`)) return;
+      try {
+        const res = await apiFetch(`/v2/admin/users/${username}/status`, {
+          method: 'PUT',
+          body: JSON.stringify({ status: nextStatus }),
+        });
+        showToast(res.message, 'info');
+        await loadAdminDashboard();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadWeather(), loadTicker(), loadCandles(true)]);
+      if (state.user?.role === 'admin') {
+        await loadAdminDashboard();
+      } else {
+        await loadTraderPortfolio();
+      }
+    }
+
+    if (state.token && state.user) {
+      enterApp();
+    }
+  </script>
+</body>
+</html>

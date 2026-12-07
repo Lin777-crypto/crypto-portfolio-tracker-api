@@ -1,0 +1,23 @@
+{
+  "name": "crypto-portfolio-tracker",
+  "version": "2.0.0",
+  "description": "Cryptocurrency Portfolio Tracker with Real-time CoinGecko Integration + GraphQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "client": "node client.js"
+  },
+  "keywords": [
+    "cryptocurrency",
+    "portfolio",
+    "api",
+    "coingecko",
+    "graphql"
+  ],
+  "author": "Kelompok 7",
+  "license": "MIT",
+  "dependencies": {
+    "graphql": "^16.8.1",
+    "graphql-http": "^1.22.0"
+  }
+}
