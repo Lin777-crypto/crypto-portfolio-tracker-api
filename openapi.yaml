@@ -1,0 +1,1122 @@
+openapi: 3.0.3
+info:
+  title: Cryptocurrency Portfolio Tracker API
+  version: 2.0.0
+  description: >-
+    API manajemen portfolio cryptocurrency berbasis standar industri dengan dukungan REST (/v1 & /v2),
+    GraphQL (/graphql), integrasi 2 public API (CoinGecko & Open-Meteo), keamanan berlapis
+    (X-API-Key, JWT Bearer Token, scrypt password hashing, dan RBAC admin/user), serta Web Dashboard.
+    Disusun oleh Kelompok 7 — Linolian (F5512520060), Abdul Aziz (F5512520065),
+    Abdullah Hanif (F5512520055), Ryan Prasetya (F5512520053), Yusuf Satrio Yudho (F5512520070).
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:7777
+    description: Local Development Server (API + Web Dashboard)
+
+tags:
+  - name: Auth
+    description: Autentikasi API Key, Registrasi & JWT Bearer Token
+  - name: Portfolios
+    description: Manajemen Portfolio (CRUD, /v2 penuh & /v1 deprecated)
+  - name: Holdings
+    description: Manajemen Aset Crypto & Harga Live CoinGecko
+  - name: Transactions
+    description: Transaksi Buy / Sell, Smart Trade & Riwayat
+  - name: Wallet
+    description: Withdraw Saldo USD & Audit Log Dompet
+  - name: Admin
+    description: Admin Console (Manajemen Akun, Top-Up, Grant Aset & Pembekuan)
+  - name: Market & Weather
+    description: Public API Integration (CoinGecko/Binance Ticker & OHLC, Open-Meteo Weather)
+  - name: GraphQL
+    description: GraphQL Endpoint (Query & Mutation)
+
+security:
+  - ApiKeyAuth: []
+    BearerAuth: []
+
+paths:
+  /v2/login:
+    post:
+      tags: [Auth]
+      summary: Login pengguna untuk memperoleh token JWT
+      description: Memerlukan header X-API-Key dan kredensial username/password yang ter-hash dengan scrypt.
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login berhasil dan menghasilkan token JWT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /v2/register:
+    post:
+      tags: [Auth]
+      summary: Registrasi akun trader baru (otomatis membuat 1 portfolio pribadi + saldo awal $5,000)
+      description: Memerlukan header X-API-Key. Membuat akun dengan role user dan 1 portfolio pribadi.
+      security:
+        - ApiKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Akun trader & portfolio pribadi berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v2/portfolios:
+    get:
+      tags: [Portfolios]
+      summary: Mengambil seluruh daftar portfolio
+      responses:
+        '200':
+          description: Daftar portfolio dalam format camelCase
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Portfolio'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Portfolios]
+      summary: Membuat portfolio baru (khusus role admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortfolioInput'
+      responses:
+        '201':
+          description: Portfolio berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Portfolio'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /v2/portfolios/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Portfolios]
+      summary: Mengambil detail portfolio berdasarkan ID
+      responses:
+        '200':
+          description: Detail portfolio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Portfolio'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Portfolios]
+      summary: Menghapus portfolio beserta holdings dan transaksi terkait (khusus role admin)
+      responses:
+        '200':
+          description: Portfolio berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/portfolios/{id}/holdings:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Holdings]
+      summary: Mengambil daftar holdings dalam portfolio
+      responses:
+        '200':
+          description: Daftar holdings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Holding'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/portfolios/{id}/value:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Portfolios]
+      summary: Menghitung nilai total portfolio menggunakan harga live CoinGecko
+      responses:
+        '200':
+          description: Ringkasan nilai portfolio (invested vs current value)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioValue'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/portfolios/{id}/performance:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Portfolios]
+      summary: Menghitung performa ROI dan metrik profit/loss portfolio
+      responses:
+        '200':
+          description: Metrik performa portfolio beserta rincian per holding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioPerformance'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/holdings:
+    post:
+      tags: [Holdings]
+      summary: Menambahkan holding baru ke portfolio (admin & user)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldingInput'
+      responses:
+        '201':
+          description: Holding berhasil dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Holding'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/holdings/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          example: 1
+    put:
+      tags: [Holdings]
+      summary: Memperbarui jumlah atau harga beli holding (admin & user)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HoldingUpdate'
+      responses:
+        '200':
+          description: Holding berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Holding'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Holdings]
+      summary: Menghapus holding beserta transaksi terkait (admin & user)
+      responses:
+        '200':
+          description: Holding berhasil dihapus
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/holdings/{id}/current-price:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Holdings]
+      summary: Mengambil harga terkini aset holding dari CoinGecko
+      responses:
+        '200':
+          description: Harga aset terkini dalam USD
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/holdings/{id}/transactions:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Transactions]
+      summary: Mengambil riwayat transaksi untuk suatu holding
+      responses:
+        '200':
+          description: Daftar transaksi
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transaction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v2/transactions:
+    post:
+      tags: [Transactions]
+      summary: Mencatat transaksi buy atau sell dan menyinkronkan jumlah holding (admin & user)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionInput'
+      responses:
+        '201':
+          description: Transaksi berhasil dicatat dan holding diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/trade:
+    post:
+      tags: [Transactions]
+      summary: Smart Buy / Sell berdasarkan simbol koin (otomatis potong/tambah saldo kas USD)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmartTradeInput'
+      responses:
+        '201':
+          description: Order Buy/Sell berhasil dieksekusi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/wallet/withdraw:
+    post:
+      tags: [Wallet]
+      summary: Penarikan dana (Withdraw / WD) saldo USD ke rekening atau e-wallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WithdrawInput'
+      responses:
+        '201':
+          description: Withdraw berhasil diproses
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/wallet/logs:
+    get:
+      tags: [Wallet]
+      summary: Mengambil riwayat dompet (top-up, grant aset, dan withdraw)
+      parameters:
+        - name: portfolioId
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Daftar log dompet
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WalletLog'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v2/admin/users:
+    get:
+      tags: [Admin]
+      summary: Daftar seluruh akun pengguna beserta ringkasan portfolio (khusus admin)
+      responses:
+        '200':
+          description: Daftar akun pengguna
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Admin]
+      summary: Membuat akun trader baru beserta portfolio dan saldo awal (khusus admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCreateUserInput'
+      responses:
+        '201':
+          description: Akun user & portfolio berhasil dibuat
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /v2/admin/users/{username}/status:
+    parameters:
+      - name: username
+        in: path
+        required: true
+        schema:
+          type: string
+          example: budi
+    put:
+      tags: [Admin]
+      summary: Membekukan (frozen) atau mengaktifkan kembali (active) akun user (khusus admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [active, frozen]
+      responses:
+        '200':
+          description: Status akun diperbarui
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/admin/topup:
+    post:
+      tags: [Admin]
+      summary: Top-Up saldo kas USD ke portfolio user tertentu (khusus admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTopUpInput'
+      responses:
+        '200':
+          description: Top-Up saldo berhasil
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/admin/grant-asset:
+    post:
+      tags: [Admin]
+      summary: Menambahkan aset crypto langsung ke portfolio user tertentu (khusus admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminGrantAssetInput'
+      responses:
+        '201':
+          description: Aset crypto berhasil ditambahkan
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /v2/market/ticker:
+    get:
+      tags: [Market & Weather]
+      summary: Mengambil harga live dan perubahan 24 jam dari CoinGecko
+      responses:
+        '200':
+          description: Daftar harga ticker pasar crypto
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v2/market/ohlc:
+    get:
+      tags: [Market & Weather]
+      summary: Mengambil data OHLC candlestick real-time (1m/5m/15m/1h via Binance & multi-hari via CoinGecko)
+      parameters:
+        - name: symbol
+          in: query
+          required: false
+          schema:
+            type: string
+            example: BTC
+        - name: interval
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ['1m', '5m', '15m', '1h']
+            example: 1m
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            enum: [1, 7, 14, 30, 90]
+            example: 7
+      responses:
+        '200':
+          description: Array candlestick OHLC (time, open, high, low, close)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /v2/portfolio-weather:
+    get:
+      tags: [Market & Weather]
+      summary: Mengambil data cuaca terkini dan prakiraan dari Open-Meteo API
+      parameters:
+        - name: lat
+          in: query
+          required: false
+          schema:
+            type: string
+            example: '-0.9'
+        - name: lon
+          in: query
+          required: false
+          schema:
+            type: string
+            example: '119.8'
+        - name: days
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 7
+      responses:
+        '200':
+          description: Data cuaca Open-Meteo (atau fallback cache jika offline)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /graphql:
+    post:
+      tags: [GraphQL]
+      summary: Endpoint GraphQL (8 Query dan 6 Mutation dengan proteksi role)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query:
+                  type: string
+                  example: 'query { portfolios { id name } }'
+                variables:
+                  type: object
+      responses:
+        '200':
+          description: Hasil eksekusi query atau mutation GraphQL
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /v1/portfolios:
+    get:
+      tags: [Portfolios]
+      summary: Mengambil daftar portfolio versi lama (format snake_case, deprecated)
+      deprecated: true
+      responses:
+        '200':
+          description: Daftar portfolio dengan field snake_case serta header Sunset
+          headers:
+            Sunset:
+              description: Tanggal penghentian API v1
+              schema:
+                type: string
+                example: 'Sun, 31 Dec 2026 23:59:59 GMT'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Portfolios]
+      summary: Ditolak pada v1 (hanya melayani GET)
+      deprecated: true
+      responses:
+        '405':
+          description: Method Not Allowed pada API v1
+
+  /v1/portfolios/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      tags: [Portfolios]
+      summary: Detail portfolio versi lama (deprecated)
+      deprecated: true
+      responses:
+        '200':
+          description: Detail portfolio v1 (snake_case)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          example: admin123
+
+    LoginResponse:
+      type: object
+      properties:
+        status:
+          type: integer
+          example: 200
+        token:
+          type: string
+        expiresIn:
+          type: integer
+          example: 86400
+        username:
+          type: string
+          example: admin
+        displayName:
+          type: string
+          example: Admin Kelompok 7
+        role:
+          type: string
+          enum: [admin, user]
+          example: admin
+        accountStatus:
+          type: string
+          enum: [active, frozen]
+          example: active
+        portfolioId:
+          type: integer
+          nullable: true
+          example: 1
+
+    RegisterRequest:
+      type: object
+      required: [username, password]
+      properties:
+        displayName:
+          type: string
+          example: Andi Pratama
+        username:
+          type: string
+          example: andi
+        password:
+          type: string
+          example: andi123
+
+    Portfolio:
+      type: object
+      required: [id, name, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Trader Lino Portfolio
+        description:
+          type: string
+          example: Portfolio pribadi Trader Lino (BTC & ETH)
+        ownerUsername:
+          type: string
+          example: user
+        cashBalance:
+          type: number
+          format: float
+          example: 15000
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PortfolioInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          example: Altcoin Growth Portfolio
+        description:
+          type: string
+          example: Diversified altcoin trading
+
+    Holding:
+      type: object
+      required: [id, portfolioId, symbol, quantity, purchasePrice]
+      properties:
+        id:
+          type: integer
+          example: 1
+        portfolioId:
+          type: integer
+          example: 1
+        symbol:
+          type: string
+          example: BTC
+        quantity:
+          type: number
+          format: float
+          example: 1.0
+        purchasePrice:
+          type: number
+          format: float
+          example: 40000
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    HoldingInput:
+      type: object
+      required: [portfolioId, symbol, quantity]
+      properties:
+        portfolioId:
+          type: integer
+          example: 1
+        symbol:
+          type: string
+          example: ETH
+        quantity:
+          type: number
+          format: float
+          example: 2.5
+        purchasePrice:
+          type: number
+          format: float
+          example: 1400
+
+    HoldingUpdate:
+      type: object
+      properties:
+        quantity:
+          type: number
+          format: float
+          example: 3.0
+        purchasePrice:
+          type: number
+          format: float
+          example: 1450
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        holdingId:
+          type: integer
+          example: 1
+        type:
+          type: string
+          enum: [buy, sell]
+          example: buy
+        quantity:
+          type: number
+          format: float
+          example: 0.5
+        price:
+          type: number
+          format: float
+          example: 45000
+        transactionDate:
+          type: string
+          format: date-time
+        notes:
+          type: string
+        executedBy:
+          type: string
+          example: user
+        createdAt:
+          type: string
+          format: date-time
+
+    TransactionInput:
+      type: object
+      required: [holdingId, type, quantity, price]
+      properties:
+        holdingId:
+          type: integer
+          example: 1
+        type:
+          type: string
+          enum: [buy, sell]
+          example: buy
+        quantity:
+          type: number
+          format: float
+          example: 0.25
+        price:
+          type: number
+          format: float
+          example: 46000
+        notes:
+          type: string
+          example: DCA mingguan
+
+    PortfolioValue:
+      type: object
+      properties:
+        portfolioId:
+          type: integer
+        totalInvested:
+          type: number
+        totalCurrentValue:
+          type: number
+        totalGainLoss:
+          type: number
+        totalGainLossPercent:
+          type: number
+        fetchedAt:
+          type: string
+          format: date-time
+
+    PortfolioPerformance:
+      type: object
+      properties:
+        portfolioId:
+          type: integer
+        summary:
+          type: object
+          properties:
+            totalInvested:
+              type: number
+            totalCurrentValue:
+              type: number
+            totalGainLoss:
+              type: number
+            totalGainLossPercent:
+              type: number
+        holdings:
+          type: array
+          items:
+            type: object
+        fetchedAt:
+          type: string
+          format: date-time
+
+    SmartTradeInput:
+      type: object
+      required: [symbol, type, quantity, price]
+      properties:
+        portfolioId:
+          type: integer
+          example: 1
+        symbol:
+          type: string
+          example: ETH
+        type:
+          type: string
+          enum: [buy, sell]
+          example: buy
+        quantity:
+          type: number
+          format: float
+          example: 0.5
+        price:
+          type: number
+          format: float
+          example: 3400
+        notes:
+          type: string
+          example: Buy ETH via Web Terminal
+
+    WithdrawInput:
+      type: object
+      required: [amountUsd, destination]
+      properties:
+        portfolioId:
+          type: integer
+          example: 1
+        amountUsd:
+          type: number
+          format: float
+          example: 500
+        destination:
+          type: string
+          example: Bank BCA (1234567890)
+        notes:
+          type: string
+          example: Penarikan profit mingguan
+
+    WalletLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        portfolioId:
+          type: integer
+        username:
+          type: string
+        type:
+          type: string
+          enum: [topup, withdraw, grant_asset]
+        amountUsd:
+          type: number
+        destination:
+          type: string
+        notes:
+          type: string
+        executedBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    AdminCreateUserInput:
+      type: object
+      required: [username, password]
+      properties:
+        displayName:
+          type: string
+          example: Trader Yusuf
+        username:
+          type: string
+          example: yusuf
+        password:
+          type: string
+          example: yusuf123
+        initialBalance:
+          type: number
+          example: 5000
+
+    AdminTopUpInput:
+      type: object
+      required: [portfolioId, amountUsd]
+      properties:
+        portfolioId:
+          type: integer
+          example: 1
+        amountUsd:
+          type: number
+          example: 2500
+        notes:
+          type: string
+          example: Deposit verifikasi admin
+
+    AdminGrantAssetInput:
+      type: object
+      required: [portfolioId, symbol, quantity]
+      properties:
+        portfolioId:
+          type: integer
+          example: 1
+        symbol:
+          type: string
+          example: SOL
+        quantity:
+          type: number
+          example: 5
+        purchasePrice:
+          type: number
+          example: 215
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Operation successful
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Invalid or missing X-API-Key header
+
+  responses:
+    BadRequest:
+      description: Permintaan atau input tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: API Key atau JWT Bearer Token tidak ada / tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Role pengguna tidak memiliki izin (khusus admin)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
