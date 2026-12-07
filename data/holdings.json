@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "portfolioId": 1,
+    "symbol": "BTC",
+    "quantity": 1,
+    "purchasePrice": 40000,
+    "createdAt": "2026-10-29T13:17:04.687Z",
+    "updatedAt": "2026-10-29T13:17:04.687Z"
+  },
+  {
+    "id": 2,
+    "portfolioId": 1,
+    "symbol": "ETH",
+    "quantity": 4,
+    "purchasePrice": 1350,
+    "createdAt": "2026-12-06T17:31:00.000Z",
+    "updatedAt": "2026-12-06T17:31:00.000Z"
+  },
+  {
+    "id": 3,
+    "portfolioId": 2,
+    "symbol": "SOL",
+    "quantity": 25,
+    "purchasePrice": 55,
+    "createdAt": "2026-12-06T17:32:00.000Z",
+    "updatedAt": "2026-12-06T17:32:00.000Z"
+  },
+  {
+    "id": 4,
+    "portfolioId": 2,
+    "symbol": "BNB",
+    "quantity": 3,
+    "purchasePrice": 420,
+    "createdAt": "2026-12-06T17:33:00.000Z",
+    "updatedAt": "2026-12-06T17:33:00.000Z"
+  }
+]

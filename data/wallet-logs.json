@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "portfolioId": 1,
+    "username": "user",
+    "type": "withdraw",
+    "amountUsd": 1000,
+    "destination": "Bank BCA (122342)",
+    "notes": "2",
+    "executedBy": "user",
+    "createdAt": "2026-12-07T09:34:17.490Z"
+  },
+  {
+    "id": 2,
+    "portfolioId": 3,
+    "username": "andi",
+    "type": "topup",
+    "amountUsd": 5000,
+    "destination": "Modal Awal Registrasi",
+    "notes": "Bonus saldo awal akun baru",
+    "executedBy": "system",
+    "createdAt": "2026-12-07T09:35:26.057Z"
+  }
+]
